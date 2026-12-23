@@ -48,27 +48,39 @@ jobs:
           path: dist/q2-poker.zip
           if-no-files-found: error
 
-  # A tag vX.Y.Z, pushed or made by publishing a release on GitHub, gets the tested zip (vX.Y.Z-label: a pre-release).
+  # Releases publish themselves. Change VERSION on main (1.0.1) and, once the build and tests pass,
+  # v1.0.1 is tagged and released with the zip. A label (1.1.0-beta.1) makes it a pre-release. A
+  # version already released is left alone, so ordinary pushes release nothing. A tag vX.Y.Z made
+  # by hand, or by publishing a release on GitHub, gets the zip too.
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'push'
     needs: build
     runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v6
       - uses: actions/download-artifact@v7
         with:
           name: q2-poker-card-app
           path: dist
-      - env:
+      - name: Publish the version if it is new
+        env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          TAG: ${{ github.ref_name }}
         run: |
-          # a release published on GitHub's page makes the tag itself: it only needs the zip
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" dist/q2-poker.zip --clobber
-          else
-            case "$TAG" in *-*) kind=--prerelease ;; *) kind=--latest ;; esac
-            gh release create "$TAG" dist/q2-poker.zip --verify-tag --title "Q2 Poker $TAG" --generate-notes $kind
+          set -euo pipefail
+          if [ "$GITHUB_REF_TYPE" = tag ]; then tag=$GITHUB_REF_NAME; else tag=v$(tr -d ' \r\n' < VERSION); fi
+          if [[ ! "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]; then
+            echo "::error::not a version: $tag (VERSION must be X.Y.Z or X.Y.Z-label)"; exit 1
           fi
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            if gh release view "$tag" >/dev/null 2>&1; then
+              gh release upload "$tag" dist/q2-poker.zip --clobber; exit 0
+            fi
+          elif gh api "repos/$GH_REPO/git/ref/tags/$tag" >/dev/null 2>&1; then
+            echo "$tag is already released: nothing to publish"; exit 0
+          fi
+          case "$tag" in *-*) kind=--prerelease ;; *) kind=--latest ;; esac
+          { echo "Extract \`q2-poker.zip\` to the root of the microSD card, then open **Library → Games → Q2 Poker**. Your bank and progress carry over."; } > notes.md
+          gh release create "$tag" dist/q2-poker.zip --target "$GITHUB_SHA" --title "Q2 Poker $tag" --notes-file notes.md --generate-notes $kind

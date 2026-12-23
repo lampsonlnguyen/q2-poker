@@ -32,7 +32,10 @@ tests/check.c    rules and AI; tests/game.c the app through its input; tests/sho
 
 ## Releasing
 
-Push a tag `vX.Y.Z` (or `vX.Y.Z-beta.1` for a pre-release), or publish a release with that tag on GitHub: CI builds, tests and attaches the zip. 
+Change `VERSION` on `main` and push: CI builds, tests, tags `v<VERSION>` and publishes the zip. `1.0.1` is an official release; `1.1.0-beta.1` is a pre-release. While the number stays the same, pushes build and test but publish nothing. Change it only when the owner asks for a release. A release published by hand on GitHub gets the zip attached too.
+
+If `struct career` or `struct play` changed since the last release, add a save migration first: the release notes promise that progress carries over.
+
 ## Checked and not checked
 
 - Host: `make check`, also under AddressSanitizer and UndefinedBehaviorSanitizer.
