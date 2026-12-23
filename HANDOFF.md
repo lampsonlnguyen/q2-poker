@@ -22,14 +22,20 @@ tests/check.c    rules and AI; tests/game.c the app through its input; tests/sho
 - **Pacing**: `next_step()` looks at the table and picks a phase; `phase_done()` acts when its time is up. `skip` makes every step one tick until your turn.
 - **Tells**: `ai_decide` returns a mood (strong, bluff or neither); `tell()` in game.c turns it into a face. The time they take is random and says nothing.
 - **Saves** hold the whole hand, deck included. Changing `struct career` or `struct play` changes their size, and an older save is then ignored: add a migration in `save_unpack` before a release that does.
+- **Started from a store**: iPod Classic: Collection holds the sound and passes the output device (and volume) as arguments. Then `sound_given` is set, the effects start on, and nothing is asked of Q2 Pod. Its saves are then in the store's `games/poker`.
+- **`card/icon.png`** is a copy of `icon.png` at the path that store reads from this repository; `make art` writes both.
 - **Opacity**: the Q2 reads each pixel's top byte as alpha, so `game_render` ends by setting it. A test checks.
 - **Corners**: the panel's are rounded by about 34 px. Keep anything useful away from them.
 - **Faces** are stored as patches over the neutral picture: keep all seven faces of a person the same outside the face.
 - The art is replaceable PNG by PNG at the same size. `make art` redraws all of it and would overwrite yours.
 
+## Releasing
+
+Push a tag `vX.Y.Z` (or `vX.Y.Z-beta.1` for a pre-release): CI builds, tests and publishes the zip. iPod Classic: Collection offers the newest release, betas included.
+
 ## Checked and not checked
 
 - Host: `make check`, also under AddressSanitizer and UndefinedBehaviorSanitizer.
 - The MIPS binary was run in the q2-emulation web core on Q2 Pod's newest release: found in Games, launched, played with wheel, Centre and Return, quit by holding Return, relaunched and continued the same hand.
-- **Not yet on a real Q2**, so frame rate, wheel feel and the sound worker's output there are unknown. CI links the worker; nothing has played it.
+- **Not yet on a real Q2**, so frame rate, wheel feel and how the sounds come across there are unknown. In the emulator, started from iPod Classic: Collection, the worker opened the output and played.
 - The opponents' balance is tuned by simulation (`build/check v` prints how loosely each one plays), not by people.

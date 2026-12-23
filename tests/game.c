@@ -46,6 +46,15 @@ static void menus(void) {
     press(); game_input(&g, "w -15"); press(); CHECK(g.state == ST_TITLE && !g.p.active);
     back(); CHECK(g.state == ST_EXIT);
 }
+/* started from the store: the sound is ours, on, and Play/Pause has no music to go back to */
+static void given_sound(void) {
+    game_init(&g, 6); CHECK(!game_wants_sound(&g));
+    g.sound_given = g.sound_on = 1; CHECK(game_wants_sound(&g));
+    game_input(&g, "k u 171"); CHECK(game_wants_sound(&g) && !g.note_t);
+    g.state = ST_OPTIONS; g.row = OPT_SOUND; draw(); press(); CHECK(!game_wants_sound(&g) && g.c.sound == SOUND_MUSIC); draw();
+    press(); CHECK(game_wants_sound(&g));
+    g.sound_given = 0; press(); CHECK(g.c.sound == SOUND_GAME && game_wants_sound(&g)); game_input(&g, "k u 171"); CHECK(!game_wants_sound(&g));
+}
 static void betting(void) {
     game_init(&g, 8); g.c.speed = 3; game_begin(&g, 0);
     int sized = 0, folded = 0;
@@ -134,4 +143,4 @@ static void sounds(void) {
     for (int k = 0; k < 40; k++) { mixer_render(out, 4096); for (int i = 0; i < 8192; i++) loud |= abs(out[i]) > 1000; }
     CHECK(loud); for (int i = 0; i < 8192; i++) CHECK(!out[i]);                /* and it ends in silence */
 }
-void game_tests(void) { menus(); betting(); prizes(); careers(); sounds(); }
+void game_tests(void) { menus(); given_sound(); betting(); prizes(); careers(); sounds(); }

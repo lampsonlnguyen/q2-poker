@@ -2,6 +2,7 @@
 
 /* ---- small things ---- */
 void sfx(struct game *g, int id) { if (g->n_sfx < (int)sizeof g->sfx) g->sfx[g->n_sfx++] = (u8)id; }
+int game_wants_sound(const struct game *g) { return g->sound_given ? g->sound_on : g->c.sound == SOUND_GAME; }
 const char *speed_name(int s) { static const char *const n[] = { "Slow", "Normal", "Fast", "Fastest" }; return n[s & 3]; }
 static void zero(void *p, unsigned n) { for (u8 *b = p; n--;) *b++ = 0; }
 static struct table *T(struct game *g) { return &g->p.k.t; }
@@ -305,7 +306,7 @@ static void change(struct game *g, int opt) {
     if (opt == OPT_VIEW) c->view = !c->view;
     if (opt == OPT_SPEED) c->speed = (u8)((c->speed + 1) & 3);
     if (opt == OPT_HINTS) { c->hints = (u8)((c->hints + 1) % 3); g->p.odds_key = -1; }
-    if (opt == OPT_SOUND) c->sound = !c->sound;
+    if (opt == OPT_SOUND) { if (g->sound_given) g->sound_on = !g->sound_on; else c->sound = !c->sound; }
     g->dirty = 1; select_sound(g);
 }
 void game_centre(struct game *g) {
@@ -413,7 +414,7 @@ void game_input(struct game *g, const char *s) {
     if (s[0] == 'k') {
         if (a == KEY_CENTRE && kind == 'd') game_centre(g);
         else if (a == KEY_RETURN && kind == 'u') game_return(g);     /* on release: holding it quits */
-        else if (a == KEY_PLAY && kind == 'u' && g->c.sound == SOUND_GAME) { g->c.sound = SOUND_MUSIC; g->dirty = 1; say(g, 4); }
+        else if (a == KEY_PLAY && kind == 'u' && !g->sound_given && g->c.sound == SOUND_GAME) { g->c.sound = SOUND_MUSIC; g->dirty = 1; say(g, 4); }
     } else if (s[0] == 't' && kind == 'u' && number(&p, &b)) game_tap(g, a, b);
 }
 

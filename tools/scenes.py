@@ -258,4 +258,4 @@ if __name__ == "__main__":
             render(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-13 -13 26 26"><path d="{SUIT[k]}" fill="{c}"/></svg>', ART / f"cards/suit-{k}.png", 14, 14)
     if "icons" in what:
         root = ART.parent
-        render(icon(52, 0), root / "icon.png", 52, 52); render(icon(40, 0), root / "icon-40.png", 40, 40); render(icon(96, 1), root / "pane.png", 96, 96)
+        render(icon(52, 0), root / "icon.png", 52, 52); render(icon(52, 0), root / "card/icon.png", 52, 52); render(icon(40, 0), root / "icon-40.png", 40, 40); render(icon(96, 1), root / "pane.png", 96, 96)

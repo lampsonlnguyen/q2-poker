@@ -35,6 +35,8 @@ Play/Pause and the side buttons stay with your music.
 - **Options**: opponent speed (Slow to Fastest), hints (off, your hand, your hand and chance to win), sound.
 - **Saved at every turn**, so quitting or a flat battery brings you back to the same hand.
 
+It is also a game in [iPod Classic: Collection](https://github.com/Carbon-66/q2-ipodgames), which starts it with the sound effects on.
+
 **Sound.** By default your music keeps playing and the game is silent. *Options → Sound → Game sounds* pauses the music and plays the effects instead (Q2 Pod can't mix the two). Every effect is a WAV in `.poker/sound/`; replace any with your own of the same name.
 
 ## How it relates to the iPod game

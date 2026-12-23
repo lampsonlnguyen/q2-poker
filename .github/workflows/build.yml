@@ -2,6 +2,7 @@ name: "Build Texas Hold'em"
 on:
   push:
     branches: [main]
+    tags: ['v*']
   pull_request:
   workflow_dispatch:
 permissions:
@@ -46,3 +47,23 @@ jobs:
           name: q2-poker-card-app
           path: dist/q2-poker.zip
           if-no-files-found: error
+
+  # Pushing a tag vX.Y.Z publishes the tested zip as a release (vX.Y.Z-label: a pre-release).
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: q2-poker-card-app
+          path: dist
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          case "$TAG" in *-*) kind=--prerelease ;; *) kind=--latest ;; esac
+          gh release create "$TAG" dist/q2-poker.zip --verify-tag --title "Texas Hold'em $TAG" --generate-notes $kind

@@ -477,12 +477,12 @@ static void options_screen(const struct game *g) {
     static const char *const names[] = { "View", "Opponent speed", "Hints", "Sound", "Reset career" };
     static const char *const hints[] = { "Off", "Hand", "Hand + odds" };
     const char *val[] = { g->c.view ? "Table" : "Player", speed_name(g->c.speed), hints[g->c.hints % 3],
-                          g->c.sound == SOUND_MUSIC ? "Your music" : g->audio_status == AUDIO_UNAVAILABLE || g->audio_status == AUDIO_FAILED ? "Unavailable" : "Game sounds", g->confirm ? "Press again" : "" };
+                          !game_wants_sound(g) ? g->sound_given ? "Off" : "Your music" : g->audio_status == AUDIO_UNAVAILABLE || g->audio_status == AUDIO_FAILED ? "Unavailable" : "Game sounds", g->confirm ? "Press again" : "" };
     backdrop("Options");
     for (int i = 0; i < OPT_COUNT; i++) list_row(74 + i * 32, names[i], val[i], g->row == i);
     static const char *const about[] = { "Player: face to face. Table: everyone from above.", "How long the others take over their turns.",
         "What you hold, and your chance to win.", "Game sounds pause your music while they are on.", "Bank, venues and statistics start again." };
-    text(&font_small, WIDTH / 2, 250, about[g->row], DIM, MID);
+    text(&font_small, WIDTH / 2, 250, g->row == OPT_SOUND && g->sound_given ? "Cards, chips and wins." : about[g->row], DIM, MID);
     if (g->save_failed) text(&font_small, WIDTH / 2, 272, "Could not save to the card", RED, MID);
 }
 static void pause_screen(const struct game *g) {

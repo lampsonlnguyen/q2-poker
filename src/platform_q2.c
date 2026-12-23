@@ -20,6 +20,7 @@ __asm__(".text\n.set noreorder\n.globl sc\nsc:\n"
 #define SYS_close 4006
 #define SYS_unlink 4010
 #define SYS_rename 4038
+#define SYS_getppid 4064
 #define SYS_ioctl 4054
 #define SYS_mmap 4090
 #define SYS_munmap 4091
@@ -100,6 +101,7 @@ static u32 millis(void) {
 static char **env_vars;
 static int audio_caps, sfx_fd=-1, sfx_pid=-1;
 static u32 asked_ms;
+static const char *given_dev, *given_vol;          /* the output, when we were started with it */
 static unsigned read_text(const char *path,char *out,unsigned size) {
     int fd=(int)sc(SYS_open,(long)path,O_CLOEXEC,0,0,0,0);
     if(fd<0) return 0;
@@ -166,12 +168,20 @@ static int sfx_start(char *answer) {
     return 1;
 }
 static void sound_update(u32 now) {
-    int want=g.c.sound==SOUND_GAME, was=g.audio_status;
+    int want=game_wants_sound(&g), was=g.audio_status;
     switch(g.audio_status) {
     case AUDIO_UNAVAILABLE: break;
     case AUDIO_FAILED: if(!want) g.audio_status=AUDIO_IDLE; break;   /* switching it off and on tries again */
     case AUDIO_IDLE:
         if(!want) break;
+        if(given_dev) {                                      /* ours already: nothing to ask Q2 Pod for */
+            char line[96]; unsigned n=0;
+            for(const char *p=given_dev;*p&&n<64;p++) line[n++]=*p;
+            if(given_vol) { line[n++]=' '; for(const char *p=given_vol;*p&&n<90;p++) line[n++]=*p; }
+            line[n]=0;
+            g.audio_status=sfx_start(line)?AUDIO_ON:AUDIO_FAILED;
+            break;
+        }
         if(!audio_caps) { g.audio_status=AUDIO_UNAVAILABLE; break; }
         audio_request("game\n"); asked_ms=now; g.audio_status=AUDIO_ASKING;
         break;
@@ -191,7 +201,7 @@ static void sound_update(u32 now) {
         long status=0;
         int dead=sfx_pid<=0 || sc(SYS_wait4,sfx_pid,(long)&status,1,0,0,0)==sfx_pid;
         if(dead) sfx_pid=-1;
-        if(!want || dead) { sfx_stop(); audio_request("music\n"); g.audio_status=dead&&want?AUDIO_FAILED:AUDIO_IDLE; }
+        if(!want || dead) { sfx_stop(); if(!given_dev) audio_request("music\n"); g.audio_status=dead&&want?AUDIO_FAILED:AUDIO_IDLE; }
         break;
     }
     }
@@ -223,10 +233,14 @@ int q2_main(int argc, char **argv) {
     if(input<0) { sc(SYS_munmap,mapped,(long)fix[5],0,0,0,0); goto fail; }
     long wall[2]={0,0}; sc(SYS_clock_gettime,0,(long)wall,0,0,0,0);
     game_init(&g,millis()*2654435761u^(u32)wall[0]^(u32)wall[1]); load();
+    /* Q2 Pod starts an audio=2 game with no arguments. The iPod Classic: Collection store has the
+     * sound itself and hands it on: the output device, and off the jack its volume. */
+    if(argc>1 && argv[1][0]) { given_dev=argv[1]; given_vol=argc>2&&argv[2][0]?argv[2]:0; g.sound_given=g.sound_on=1; }
     { static char caps[1024]; read_text("/tmp/q2-addon.caps",caps,sizeof caps); audio_caps=has_word(caps,"audio2");
       int w=(int)sc(SYS_open,(long)SFX_WORKER,O_CLOEXEC,0,0,0,0);
-      if(w<0) audio_caps=0; else sc(SYS_close,w,0,0,0,0,0); }
+      if(w<0) { audio_caps=0; if(argc>1) g.audio_status=AUDIO_UNAVAILABLE; } else sc(SYS_close,w,0,0,0,0,0); }
     sc(SYS_unlink,(long)AUDIO_FILE,0,0,0,0,0);
+    long parent=sc(SYS_getppid,0,0,0,0,0,0);
     unsigned visible=front; int pan=rows>=2*WIDTH&&(front==0||front==WIDTH);
     struct { int fd; short events,revents; } p={input,1,0};
     u32 last=millis(); unsigned accum=0; /* in ms*TICK_HZ */
@@ -236,6 +250,7 @@ int q2_main(int argc, char **argv) {
         accum+=elapsed*TICK_HZ;
         while(accum>=1000) { game_tick(&g); accum-=1000; }
         sound_update(now);
+        if(sc(SYS_getppid,0,0,0,0,0,0)!=parent) break;       /* what started us is gone: the screen isn't ours */
         if(g.dirty) { g.dirty=0; save(); }
         if(g.state==ST_RESULT) g.redraw=1;                   /* confetti */
         if(g.redraw) {                                       /* still screens cost nothing */
@@ -261,7 +276,7 @@ int q2_main(int argc, char **argv) {
     }
     sfx_stop();   /* Q2 Pod gives the music its sound back when the game ends */
     if(g.dirty) save();
-    if(visible!=front) { var[5]=front; sc(SYS_ioctl,fb,FBIOPAN_DISPLAY,(long)var,0,0,0); }
+    if(visible!=front && sc(SYS_getppid,0,0,0,0,0,0)==parent) { var[5]=front; sc(SYS_ioctl,fb,FBIOPAN_DISPLAY,(long)var,0,0,0); }
     sc(SYS_close,input,0,0,0,0,0); sc(SYS_unlink,(long)INPUT_SOCKET,0,0,0,0,0);
     sc(SYS_munmap,mapped,(long)fix[5],0,0,0,0); sc(SYS_close,fb,0,0,0,0,0);
     return g.state==ST_EXIT?0:1;

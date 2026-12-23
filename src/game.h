@@ -44,6 +44,7 @@ struct game {
     int state, back, menu, row, venue, page, wheel, ticks, confirm, note, note_t;
     int prize, unlocked_new;                        /* shown on the result screen */
     int dirty, redraw, save_failed, audio_status;
+    int sound_given, sound_on;                      /* started with the sound (from the iPod Classic: Collection store): no music to give back */
     u8 sfx[16]; int n_sfx;
 };
 void game_init(struct game *g, u32 seed);
@@ -53,6 +54,7 @@ void game_centre(struct game *g);
 void game_return(struct game *g);
 void game_tap(struct game *g, int x, int y);
 void game_tick(struct game *g);
+int game_wants_sound(const struct game *g);
 void game_begin(struct game *g, int venue);
 int game_menu_row(const struct game *g, int i);     /* title menu: the i-th row's M_*, -1 past the end */
 void sfx(struct game *g, int id);
