@@ -31,7 +31,7 @@ tests/check.c    rules and AI; tests/game.c the app through its input; tests/sho
 
 ## Releasing
 
-Push a tag `vX.Y.Z` (or `vX.Y.Z-beta.1` for a pre-release): CI builds, tests and publishes the zip. iPod Classic: Collection offers the newest release, betas included.
+Push a tag `vX.Y.Z` (or `vX.Y.Z-beta.1` for a pre-release), or publish a release with that tag on GitHub: CI builds, tests and attaches the zip. iPod Classic: Collection offers the newest release, betas included.
 
 ## Checked and not checked
 
