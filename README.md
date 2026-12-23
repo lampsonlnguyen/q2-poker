@@ -13,7 +13,7 @@ No-limit Texas Hold'em tournaments for the Shanling Q2 running [Q2 Pod](https://
 
 ## Install
 
-Extract `q2-poker.zip` to the root of the microSD card (it makes the hidden folder `.poker`), then open **Library → Games → Texas Hold'em**. The zip is an artifact of each [build](../../actions).
+Download `q2-poker.zip` from the [latest release](https://github.com/lampsonlnguyen/q2-poker/releases/latest) and extract it to the root of the microSD card (it makes the hidden folder `.poker`), then open **Library → Games → Texas Hold'em**.
 
 ## Controls
 
