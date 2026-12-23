@@ -11,8 +11,8 @@ static void shot(const char *name) {
     for (int i = 0; i < WIDTH * HEIGHT; i++) { fputc(px[i] >> 16 & 255, f); fputc(px[i] >> 8 & 255, f); fputc(px[i] & 255, f); }
     fclose(f);
 }
-static void press(void) { game_input(&g, "k d 218"); game_input(&g, "k u 218"); }
-static void back(void) { game_input(&g, "k d 170"); game_input(&g, "k u 170"); }
+static void press(void) { game_input(&g, "k d 218"); game_input(&g, "k u 218"); g.wheel_lock = 0; }
+static void back(void) { game_input(&g, "k d 170"); game_input(&g, "k u 170"); g.wheel_lock = 0; }
 static int until(int ph, int max) { while (max-- && g.state == ST_PLAY && g.p.ph != ph) game_tick(&g); return g.state == ST_PLAY && g.p.ph == ph; }
 int main(int argc, char **argv) {
     dir = argc > 1 ? argv[1] : "build";
@@ -39,8 +39,8 @@ int main(int argc, char **argv) {
                 game_tick(&g);
                 ONCE(you, g.p.k.t.nboard >= 3, "you");
                 if (hand_can_raise(&g.p.k.t, 0) && g.p.k.t.nboard && !(size & bit)) {
-                    game_input(&g, "w -16"); press();
-                    if (g.p.ph == PH_SIZE) { game_input(&g, "w -20"); game_input(&g, "w -13"); ONCE(size, 1, "size"); back(); game_input(&g, "w 16"); }
+                    game_input(&g, "w -28"); press();
+                    if (g.p.ph == PH_SIZE) { game_input(&g, "w -14"); game_input(&g, "w -14"); ONCE(size, 1, "size"); back(); game_input(&g, "w 28"); }
                 }
                 g.p.sel = hand_to_call(&g.p.k.t, 0) * 6 > g.p.k.t.seat[0].stack && !(nth++ % 3 == 0) ? CH_FOLD : CH_CALL; press();
             }

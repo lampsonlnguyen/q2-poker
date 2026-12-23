@@ -19,6 +19,7 @@ void game_init(struct game *g, u32 seed) {
     zero(g, sizeof *g);
     g->rng.s = seed ? seed : 1;
     for (int i = 0; i < 8; i++) rng_next(&g->rng);
+    g->wheel_pct = 50;
     g->c.speed = 1; g->c.hints = HINT_HAND;
     reset_career(g);
     g->redraw = 1;
@@ -222,6 +223,9 @@ static void odds_hint(struct game *g) {             /* worked out once per stree
 }
 void game_tick(struct game *g) {
     g->ticks++;
+    if (g->wheel_lock) g->wheel_lock--;
+    if (++g->wheel_rest > TICK_HZ / 2) g->wheel = 0;      /* stopped short: small nudges never add up to a step */
+    g->spin -= (g->spin + 3) / 4;                         /* travel over the last eighth of a second or so */
     if (g->note_t && !--g->note_t) g->redraw = 1;
     if (g->state != ST_PLAY) return;
     struct play *p = &g->p;
@@ -250,20 +254,52 @@ static int choice_ok(struct game *g, int c) {
     if (c == CH_RAISE) return hand_can_raise(t, 0);
     return 1;
 }
-static void size_step(struct game *g, int steps) {
+static void size_step(struct game *g, int steps, int quick) {
     struct table *t = T(g);
     int min = hand_min_to(t, 0), max = hand_max_to(t, 0), unit = t->bb / 2;
     if (unit < CHIP) unit = CHIP;
     unit -= unit % CHIP;
-    if (steps > 3 || steps < -3) unit *= 4;               /* a quick spin covers more */
+    if (quick) unit *= 4;                                 /* a quick spin covers more */
     int v = g->p.bet_to, was = v;
     if (v == max && steps < 0) { v -= (v - min) % unit ? (v - min) % unit : unit; steps++; }
     v += steps * unit;
     g->p.bet_to = v < min ? min : v > max ? max : v;
     if (g->p.bet_to != was) sfx(g, SFX_TICK);
 }
+/* Q2 Pod's own menus take a step per 28 units (200 a turn) at its default sensitivity of 50%.
+ * Menus and actions here do the same; a bet size, a longer scale, takes twice the steps. */
+int wheel_setting(const char *c) {
+    static const char sec[] = "[Q2POD]", key[] = "WHEELSENSITIVITY";
+    int in = 0;
+    while (*c) {
+        int i = 0;
+        while (*c == ' ' || *c == '\t') c++;
+        if (*c == '[') { while (sec[i] && c[i] == sec[i]) i++; in = !sec[i]; }
+        else if (in) {
+            while (key[i] && c[i] == key[i]) i++;
+            if (!key[i]) {
+                const char *p = c + i; int v = 0;
+                while (*p == ' ' || *p == '\t') p++;
+                if (*p == '=') {
+                    p++; while (*p == ' ' || *p == '\t') p++;
+                    while (*p >= '0' && *p <= '9' && v < 1000) v = v * 10 + (*p++ - '0');
+                    if (v >= 10 && v <= 200) return v;
+                }
+            }
+        }
+        while (*c && *c != '\n') c++;
+        if (*c) c++;
+    }
+    return 50;
+}
+static void wheel_hold(struct game *g) { g->wheel = 0; g->wheel_lock = TICK_HZ / 5; }   /* a press that brushes the wheel moves nothing */
 void game_wheel(struct game *g, int n) {
-    int per = g->state == ST_PLAY && g->p.ph == PH_SIZE ? 6 : 15;
+    if (g->wheel_lock) return;
+    int sizing = g->state == ST_PLAY && g->p.ph == PH_SIZE, per = (sizing ? 700 : 1400) / g->wheel_pct;
+    if (per < 3) per = 3;
+    g->wheel_rest = 0;
+    if ((n > 0) != (g->spin > 0)) g->spin = 0;
+    g->spin += n;
     if ((n > 0) != (g->wheel > 0)) g->wheel = 0;          /* turned back: start fresh */
     g->wheel += n;
     int step = g->wheel / per;
@@ -282,7 +318,7 @@ void game_wheel(struct game *g, int n) {
             int c = g->p.sel;
             do c += one; while (c >= CH_FOLD && c <= CH_RAISE && !choice_ok(g, c));
             if (c >= CH_FOLD && c <= CH_RAISE) { g->p.sel = c; sfx(g, SFX_TICK); }
-        } else if (g->p.ph == PH_SIZE) size_step(g, step);
+        } else if (g->p.ph == PH_SIZE) size_step(g, step, g->spin > 36 || g->spin < -36);
         break;
     default: break;
     }
@@ -391,7 +427,7 @@ void game_tap(struct game *g, int x, int y) {
     } else if (g->state == ST_OPTIONS || g->state == ST_PAUSE) {
         int i = (y - 74) / 32;
         if (y >= 74 && i < (g->state == ST_PAUSE ? PAUSE_COUNT : OPT_COUNT)) { if (g->row != i) g->confirm = 0; g->row = i; game_centre(g); }
-    } else if (g->state == ST_VENUES && (x < 60 || x >= WIDTH - 60)) game_wheel(g, x < 60 ? -15 : 15);
+    } else if (g->state == ST_VENUES && (x < 60 || x >= WIDTH - 60)) game_wheel(g, x < 60 ? -1000 : 1000);
     else game_centre(g);
 }
 static int number(const char **p, int *out) {
@@ -412,8 +448,9 @@ void game_input(struct game *g, const char *s) {
     p = s + 4;
     if (!number(&p, &a)) return;
     if (s[0] == 'k') {
-        if (a == KEY_CENTRE && kind == 'd') game_centre(g);
-        else if (a == KEY_RETURN && kind == 'u') game_return(g);     /* on release: holding it quits */
+        if (a == KEY_CENTRE && kind == 'd') { wheel_hold(g); game_centre(g); wheel_hold(g); }
+        else if (a == KEY_RETURN && kind == 'd') wheel_hold(g);
+        else if (a == KEY_RETURN && kind == 'u') { game_return(g); wheel_hold(g); }     /* on release: holding it quits */
         else if (a == KEY_PLAY && kind == 'u' && !g->sound_given && g->c.sound == SOUND_GAME) { g->c.sound = SOUND_MUSIC; g->dirty = 1; say(g, 4); }
     } else if (s[0] == 't' && kind == 'u' && number(&p, &b)) game_tap(g, a, b);
 }

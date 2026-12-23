@@ -236,6 +236,7 @@ int q2_main(int argc, char **argv) {
     /* Q2 Pod starts an audio=2 game with no arguments. The iPod Classic: Collection store has the
      * sound itself and hands it on: the output device, and off the jack its volume. */
     if(argc>1 && argv[1][0]) { given_dev=argv[1]; given_vol=argc>2&&argv[2][0]?argv[2]:0; g.sound_given=g.sound_on=1; }
+    { static char config[32768]; read_text("/mnt/data/config.ini",config,sizeof config); g.wheel_pct=wheel_setting(config); }
     { static char caps[1024]; read_text("/tmp/q2-addon.caps",caps,sizeof caps); audio_caps=has_word(caps,"audio2");
       int w=(int)sc(SYS_open,(long)SFX_WORKER,O_CLOEXEC,0,0,0,0);
       if(w<0) { audio_caps=0; if(argc>1) g.audio_status=AUDIO_UNAVAILABLE; } else sc(SYS_close,w,0,0,0,0,0); }

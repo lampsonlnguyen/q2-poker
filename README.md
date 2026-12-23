@@ -24,6 +24,8 @@ Download `q2-poker.zip` from the [latest release](https://github.com/lampsonlngu
 | Return | Undo a bet size; pause. Hold to quit: your place is saved |
 | Touch | Optional: tap a choice or a menu row; tap the scene on your turn to change the view |
 
+The wheel follows Q2 Pod's **System settings → Controls → Wheel Sensitivity**: change it there and the game changes too (from its next start).
+
 Play/Pause and the side buttons stay with your music.
 
 ## The game

@@ -44,12 +44,15 @@ struct game {
     int state, back, menu, row, venue, page, wheel, ticks, confirm, note, note_t;
     int prize, unlocked_new;                        /* shown on the result screen */
     int dirty, redraw, save_failed, audio_status;
+    int wheel_pct;                                  /* Q2 Pod's Wheel Sensitivity, 10..200 */
+    int wheel_rest, wheel_lock, spin;               /* ticks since it moved, ticks it is ignored, recent travel */
     int sound_given, sound_on;                      /* started with the sound (from the iPod Classic: Collection store): no music to give back */
     u8 sfx[16]; int n_sfx;
 };
 void game_init(struct game *g, u32 seed);
 void game_input(struct game *g, const char *msg);
 void game_wheel(struct game *g, int n);             /* 200 a turn, clockwise positive */
+int wheel_setting(const char *config);              /* the sensitivity in /mnt/data/config.ini, 50 if unset */
 void game_centre(struct game *g);
 void game_return(struct game *g);
 void game_tap(struct game *g, int x, int y);
