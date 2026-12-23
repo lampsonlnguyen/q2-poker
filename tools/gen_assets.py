@@ -56,7 +56,8 @@ rooms = [picture(load(f"venue/{i}-room.png")) for i in range(1, 9)]
 tables = [picture(load(f"venue/{i}-table.png")) for i in range(1, 9)]
 out.append("const struct image img_room[8]={%s};" % ",".join(rooms))
 out.append("const struct image img_table[8]={%s};" % ",".join(tables))
-out.append("const struct image img_title=%s;" % picture(load("title.png")))
+title = load("title.png")                              # in strips, each with its own 256 colours
+out.append("const struct image img_title[8]={%s};" % ",".join(picture(title.crop((0, y, 375, y + 40))) for y in range(0, 320, 40)))
 
 for z in "lms":                                       # cards: one palette and one outline per size
     ims = [load(f"cards/{RANKS[c//4]}{'cdhs'[c%4]}-{z}.png") for c in range(52)] + [load(f"cards/back-{z}.png")]

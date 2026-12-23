@@ -187,16 +187,31 @@ def table(i):
 
 
 def title():
-    o = [R(0, 0, W, H, "url(#a)"), f'<ellipse cx="187" cy="130" rx="230" ry="150" fill="url(#g)"/>']
-    for i in range(14):
-        k = "shdc"[i % 4]
-        o.append(f'<g transform="translate({(i*83)%375} {(i*131)%320}) rotate({i*37}) scale(1.7)" opacity=".06"><path d="{SUIT[k]}" fill="#fff"/></g>')
-    def card(x, y, rot, rk, k):
-        c = "#c8202f" if k in "hd" else "#16181f"
-        return f'<g transform="translate({x} {y}) rotate({rot})"><rect x="-31" y="-43" width="64" height="90" rx="7" fill="#0007"/><rect x="-32" y="-45" width="64" height="90" rx="7" fill="#fffdf7" stroke="#0003"/><text x="-26" y="-21" font-family="Inter" font-weight="800" font-size="23" fill="{c}">{rk}</text><g transform="translate(-18 -10) scale(.62)"><path d="{SUIT[k]}" fill="{c}"/></g><g transform="translate(6 14) scale(1.75)"><path d="{SUIT[k]}" fill="{c}"/></g></g>'
-    o += [card(118, 78, -24, "10", "s"), card(152, 64, -12, "J", "s"), card(187, 59, 0, "Q", "s"), card(222, 64, 12, "K", "s"), card(257, 78, 24, "A", "s")]
-    o += [f'<g font-family="Inter Display,Inter" font-weight="900" text-anchor="middle"><text x="187.5" y="146" font-size="19" letter-spacing="13" fill="#f6d477">TEXAS</text><text x="187.5" y="183" font-size="45" letter-spacing="-1" fill="#0008" transform="translate(0 3)">Hold’em</text><text x="187.5" y="183" font-size="45" letter-spacing="-1" fill="url(#t)">Hold’em</text></g>']
-    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}"><defs>{grad("a","#0f5a40","#052a20")}{grad("t","#ffffff","#e9dcc0")}{glow("g","#2fa374",.75)}</defs>{"".join(o)}</svg>'
+    """Q2 Poker's own title: the regulars waiting for you, with room for the menu on the felt"""
+    import base64, random
+    r = random.Random(9)
+    o = [R(0, 0, W, H, "url(#a)")]
+    o += [C(r.uniform(0, W), r.uniform(60, 180), r.uniform(5, 17), r.choice(("#ff9d5c", "#ffd45e", "#c86bff", "#5ab4ff")), f'opacity="{r.uniform(.07,.2):.2f}"') for _ in range(34)]
+    o.append(f'<ellipse cx="187" cy="120" rx="200" ry="95" fill="url(#g)"/>')
+    # back row first; the middle one sits closest
+    for name, face, x, y, k in (("viktor", "neutral", 38, 84, .62), ("zara", "smirk", 337, 84, .62), ("kenji", "smirk", 106, 76, .72), ("rosa", "look", 269, 76, .72), ("pearl", "neutral", 187.5, 66, .84)):
+        d = base64.b64encode((ART / f"people/{name}-{face}.png").read_bytes()).decode()
+        o.append(f'<image x="{x-80*k}" y="{y}" width="{160*k}" height="{170*k}" href="data:image/png;base64,{d}"/>')
+    edge = "M-10 197Q187.5 165 385 197V340H-10Z"
+    o += [D(edge, "#0008", 'transform="translate(0 -4)"'), D(edge, "#8a5a34"), D(edge, "#b57c4c", 'transform="translate(0 2)"'), D(edge, "#5a3820", 'transform="translate(0 7)"'), D(edge, "url(#f)", 'transform="translate(0 10)"')]
+    def chip(x, y, rad, c, face=True):
+        q = C(x, y + rad * .1, rad, "#0006") + C(x, y, rad, c) + "".join(f'<path d="M{x-rad*.17} {y-rad} h{rad*.34} v{rad*.3} h{-rad*.34}z" fill="#fff" transform="rotate({k*60} {x} {y})"/>' for k in range(6))
+        q += C(x, y, rad, "none", f'stroke="#0005" stroke-width="{rad*.06}"') + C(x, y, rad * .66, "#fffaf0") + C(x, y, rad * .66, "none", f'stroke="{c}" stroke-width="{rad*.07}"')
+        return q + (f'<g transform="translate({x} {y}) scale({rad*.036})"><path d="{SUIT["s"]}" fill="#16181f"/></g>' if face else "")
+    for x, n, c in ((46, 4, "#d8423a"), (66, 2, "#2b6fd0"), (330, 3, "#e0a83a"), (308, 5, "#7a45c8")):          # stacks on the felt
+        for i in range(n): o.append(f'<ellipse cx="{x}" cy="{226-i*4.4+2}" rx="11" ry="5" fill="#0005"/><ellipse cx="{x}" cy="{226-i*4.4}" rx="11" ry="5" fill="{c}"/><path d="M{x-10} {226-i*4.4+1.6}a11 5 0 0 0 20 0" stroke="#fff" stroke-width="2" stroke-dasharray="4 4" fill="none"/>')
+        o.append(f'<ellipse cx="{x}" cy="{226-(n-1)*4.4}" rx="6.5" ry="2.8" fill="#fffaf0"/>')
+    # the name, with a chip for the O
+    t = 'font-family="Inter Display,Inter" font-weight="900" font-size="50"'
+    for dy, f in ((3, "#000a"), (0, "url(#t)")):
+        o.append(f'<g {t} fill="{f}" transform="translate(0 {dy})"><text x="121" y="59" text-anchor="end" fill="{f if dy else "#ffc94d"}">Q2</text><text x="137" y="59">P</text><text x="219" y="59" letter-spacing="1">KER</text></g>')
+    o.append(chip(194.5, 41, 20, "#d8323c"))
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}"><defs>{grad("a","#1b1233","#4a1f45")}{grad("f","#1f8a5f","#0a3d2b")}{grad("t","#ffffff","#f0dfc0")}{glow("g","#ff9d5c",.4)}</defs>{"".join(o)}</svg>'
 
 
 RANKS = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A"]

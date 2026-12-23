@@ -22,6 +22,7 @@ tests/check.c    rules and AI; tests/game.c the app through its input; tests/sho
 - **Pacing**: `next_step()` looks at the table and picks a phase; `phase_done()` acts when its time is up. `skip` makes every step one tick until your turn.
 - **Tells**: `ai_decide` returns a mood (strong, bluff or neither); `tell()` in game.c turns it into a face. The time they take is random and says nothing.
 - **Saves** hold the whole hand, deck included. Changing `struct career` or `struct play` changes their size, and an older save is then ignored: add a migration in `save_unpack` before a release that does.
+- **Name**: Q2 Poker (id `poker`). It was first pushed as Texas Hold'em. The owner made it a separate app because it isn't the iPod original; a version that plays from the player's own `.ipg` would be another repo. Don't bring the old name or look back.
 - **Started from a store**: iPod Classic: Collection holds the sound and passes the output device (and volume) as arguments. Then `sound_given` is set, the effects start on, and nothing is asked of Q2 Pod. Its saves are then in the store's `games/poker`.
 - **`card/icon.png`** is a copy of `icon.png` at the path that store reads from this repository; `make art` writes both.
 - **Opacity**: the Q2 reads each pixel's top byte as alpha, so `game_render` ends by setting it. A test checks.
@@ -31,8 +32,7 @@ tests/check.c    rules and AI; tests/game.c the app through its input; tests/sho
 
 ## Releasing
 
-Push a tag `vX.Y.Z` (or `vX.Y.Z-beta.1` for a pre-release), or publish a release with that tag on GitHub: CI builds, tests and attaches the zip. iPod Classic: Collection offers the newest release, betas included.
-
+Push a tag `vX.Y.Z` (or `vX.Y.Z-beta.1` for a pre-release), or publish a release with that tag on GitHub: CI builds, tests and attaches the zip. 
 ## Checked and not checked
 
 - Host: `make check`, also under AddressSanitizer and UndefinedBehaviorSanitizer.

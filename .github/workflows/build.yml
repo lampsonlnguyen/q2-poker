@@ -1,4 +1,4 @@
-name: "Build Texas Hold'em"
+name: "Build Q2 Poker"
 on:
   push:
     branches: [main]
@@ -70,5 +70,5 @@ jobs:
             gh release upload "$TAG" dist/q2-poker.zip --clobber
           else
             case "$TAG" in *-*) kind=--prerelease ;; *) kind=--latest ;; esac
-            gh release create "$TAG" dist/q2-poker.zip --verify-tag --title "Texas Hold'em $TAG" --generate-notes $kind
+            gh release create "$TAG" dist/q2-poker.zip --verify-tag --title "Q2 Poker $TAG" --generate-notes $kind
           fi

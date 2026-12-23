@@ -406,7 +406,7 @@ static void list_row(int y, const char *name, const char *value, int sel) {
 }
 static void title_screen(const struct game *g) {
     static const char *const names[] = { "Continue", "Tournaments", "Statistics", "Options", "How to Play" };
-    image(&img_title, 0, 0, 256);
+    for (int i = 0; i < 8; i++) image(&img_title[i], 0, i * 40, 256);
     for (int i = 0; game_menu_row(g, i) >= 0; i++) {
         int y = 200 + i * 22;
         if (i == g->menu) rrect(112, y, 151, 21, 10, WHITE, 256);
