@@ -23,7 +23,7 @@ tests/check.c    rules and AI; tests/game.c the app through its input; tests/sho
 - **Wheel**: paced like Q2 Pod's menus, a step per 1400 / sensitivity units (28 at the default 50%), twice as fine for a bet size. Half a second's rest drops a part step, and a press ignores the wheel for 0.2 s. The first release moved twice as fast and felt too sensitive on a real Q2.
 - **Tells**: `ai_decide` returns a mood (strong, bluff or neither); `tell()` in game.c turns it into a face. The time they take is random and says nothing.
 - **Saves** hold the whole hand, deck included. Changing `struct career` or `struct play` changes their size, and an older save is then ignored: add a migration in `save_unpack` before a release that does.
-- **Name**: Q2 Poker (id `poker`). It was first pushed as Texas Hold'em. The owner made it a separate app because it isn't the iPod original; a version that plays from the player's own `.ipg` would be another repo. Don't bring the old name or look back.
+- **Name**: Poker (id `poker`). It was Texas Hold'em at first, then Q2 Poker up to 1.0.0. The owner made it a separate app because it isn't the iPod original; a version that plays from the player's own `.ipg` would be another repo. Don't bring the old names or look back.
 - **Started from a store**: iPod Classic: Collection holds the sound and passes the output device (and volume) as arguments. Then `sound_given` is set, the effects start on, and nothing is asked of Q2 Pod. Its saves are then in the store's `games/poker`.
 - **`card/icon.png`** is a copy of `icon.png` at the path that store reads from this repository; `make art` writes both.
 - **Opacity**: the Q2 reads each pixel's top byte as alpha, so `game_render` ends by setting it. A test checks.

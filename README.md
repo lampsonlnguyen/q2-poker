@@ -1,4 +1,4 @@
-# Q2 Poker
+# Poker for Q2 Pod
 
 No-limit Texas Hold'em tournaments for the Shanling Q2 running [Q2 Pod](https://github.com/DiamondBond/q2-pod): face-to-face opponents with their own styles and tells, a road from a garage to Las Vegas, and everything on the wheel. Play money only.
 
@@ -13,7 +13,7 @@ No-limit Texas Hold'em tournaments for the Shanling Q2 running [Q2 Pod](https://
 
 ## Install
 
-Download `q2-poker.zip` from the [latest release](https://github.com/lampsonlnguyen/q2-poker/releases/latest) and extract it to the root of the microSD card (it makes the hidden folder `.poker`), then open **Library → Games → Q2 Poker**.
+Download `q2-poker.zip` from the [latest release](https://github.com/lampsonlnguyen/q2-poker/releases/latest) and extract it to the root of the microSD card (it makes the hidden folder `.poker`), then open **Library → Games → Poker**.
 
 ## Controls
 
@@ -41,7 +41,7 @@ Play/Pause and the side buttons stay with your music.
 
 ## Its own game
 
-Q2 Poker is an original game: the code, people, venues, cards and sounds were made for this repo. The idea of a wheel-driven poker tour comes from the poker game Apple sold for the click wheel iPod in 2006. This isn't that game, uses nothing from it, and isn't connected with Apple.
+Poker is an original game: the code, people, venues, cards and sounds were made for this repo. The idea of a wheel-driven poker tour comes from the poker game Apple sold for the click wheel iPod in 2006. This isn't that game, uses nothing from it, and isn't connected with Apple.
 
 ## Build
 

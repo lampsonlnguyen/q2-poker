@@ -1,4 +1,4 @@
-name: "Build Q2 Poker"
+name: "Build Poker"
 on:
   push:
     branches: [main]
@@ -83,5 +83,5 @@ jobs:
             echo "$tag is already released: nothing to publish"; exit 0
           fi
           case "$tag" in *-*) kind=--prerelease ;; *) kind=--latest ;; esac
-          { echo "Extract \`q2-poker.zip\` to the root of the microSD card, then open **Library → Games → Q2 Poker**. Your bank and progress carry over."; } > notes.md
-          gh release create "$tag" dist/q2-poker.zip --target "$GITHUB_SHA" --title "Q2 Poker $tag" --notes-file notes.md --generate-notes $kind
+          { echo "Extract \`q2-poker.zip\` to the root of the microSD card, then open **Library → Games → Poker**. Your bank and progress carry over."; } > notes.md
+          gh release create "$tag" dist/q2-poker.zip --target "$GITHUB_SHA" --title "Poker $tag" --notes-file notes.md --generate-notes $kind

@@ -187,7 +187,7 @@ def table(i):
 
 
 def title():
-    """Q2 Poker's own title: the regulars waiting for you, with room for the menu on the felt"""
+    """Poker's title: the regulars waiting for you, with room for the menu on the felt"""
     import base64, random
     r = random.Random(9)
     o = [R(0, 0, W, H, "url(#a)")]
@@ -208,9 +208,10 @@ def title():
         o.append(f'<ellipse cx="{x}" cy="{226-(n-1)*4.4}" rx="6.5" ry="2.8" fill="#fffaf0"/>')
     # the name, with a chip for the O
     t = 'font-family="Inter Display,Inter" font-weight="900" font-size="50"'
+    o.append('<g transform="translate(187.5 41) scale(1.14) translate(-230 -41)">')
     for dy, f in ((3, "#000a"), (0, "url(#t)")):
-        o.append(f'<g {t} fill="{f}" transform="translate(0 {dy})"><text x="121" y="59" text-anchor="end" fill="{f if dy else "#ffc94d"}">Q2</text><text x="137" y="59">P</text><text x="219" y="59" letter-spacing="1">KER</text></g>')
-    o.append(chip(194.5, 41, 20, "#d8323c"))
+        o.append(f'<g {t} fill="{f}" transform="translate(0 {dy})"><text x="137" y="59">P</text><text x="219" y="59" letter-spacing="1">KER</text></g>')
+    o.append(chip(194.5, 41, 20, "#d8323c") + "</g>")
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}"><defs>{grad("a","#1b1233","#4a1f45")}{grad("f","#1f8a5f","#0a3d2b")}{grad("t","#ffffff","#f0dfc0")}{glow("g","#ff9d5c",.4)}</defs>{"".join(o)}</svg>'
 
 
